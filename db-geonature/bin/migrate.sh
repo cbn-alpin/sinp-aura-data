@@ -1,7 +1,6 @@
 #!/bin/bash
 # Encoding : UTF-8
-# Merge DB GeoNature users ids
-
+# Migrate GeoNature database from v2.10 to v2.17.5.
 
 #+----------------------------------------------------------------------------------------------------------+
 # Configure script execute options
