@@ -11,9 +11,22 @@ INSERT INTO utilisateurs.t_applications (
     nom_application,
     desc_application,
     id_parent
-) VALUES
-    ('UH', 'UsersHub', 'Application permettant d''administrer la présente base de données.', NULL),
-    ('TH', 'TaxHub', 'Application permettant d''administrer les taxons.', NULL) ;
+)
+SELECT
+    app.code_application,
+    app.nom_application,
+    app.desc_application,
+    app.id_parent
+FROM (
+    VALUES
+        ('UH', 'UsersHub', 'Application permettant d''administrer la présente base de données.', NULL::integer),
+        ('TH', 'TaxHub', 'Application permettant d''administrer les taxons.', NULL::integer)
+) AS app(code_application, nom_application, desc_application, id_parent)
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM utilisateurs.t_applications AS existing
+    WHERE existing.code_application = app.code_application
+) ;
 
 
 \echo '----------------------------------------------------------------------------'
@@ -53,7 +66,8 @@ INSERT INTO utilisateurs.cor_role_app_profil (
     utilisateurs.get_id_app_by_code('TH'), -- id: 2
     utilisateurs.get_id_profil_by_name('Référent'), -- id: 3
     false
-);
+)
+ON CONFLICT (id_role, id_application, id_profil) DO NOTHING ;
 
 
 \echo '----------------------------------------------------------------------------'
@@ -84,7 +98,7 @@ INSERT INTO utilisateurs.cor_profil_for_app (
     utilisateurs.get_id_profil_by_name('Lecteur'), -- id: 1
     utilisateurs.get_id_app_by_code('GN') -- id: 3
 )
-ON CONFLICT DO NOTHING ;
+ON CONFLICT (id_application, id_profil) DO NOTHING ;
 
 
 \echo '----------------------------------------------------------------------------'
